@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Digital Time Travel: Math &amp; Heritage</title>
+<meta name="description" content="Уақыт порталдары арқылы Қазақстанның тарихи кезеңдеріне саяхат жасап, математикалық сауаттылықты дамытуға арналған 3D цифрлық шешім">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230a1430%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2720%27 fill=%27none%27 stroke=%27%23ffc83d%27 stroke-width=%274%27/%3E%3Cpath d=%27M32 18v15l9 6%27 stroke=%27%235fe3ff%27 stroke-width=%274%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,600;1,500;1,600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="assets/models/horse.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/img3d.js"></script>
+<script src="js/audio-keys.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body data-view="home">
+<canvas id="gl" aria-label="Қазақстанның 3D уақыт картасы"></canvas>
+<div id="labels" aria-hidden="false"></div>
+
+<div id="loader"><div class="ld-ring"><span></span></div><p>Уақыт машинасы іске қосылуда…</p><small>3D әлем жүктелуде · интернет қажет</small></div>
+
+<!-- ============ ЖОҒАРҒЫ ПАНЕЛЬ ============ -->
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="Басты бет">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c8963e"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="#0a1430" stroke="url(#bg1)" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="none" stroke="#5fe3ff" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M32 16v16l10 7" stroke="url(#bg1)" stroke-width="4" fill="none" stroke-linecap="round"/><text x="32" y="56" text-anchor="middle" font-size="9" font-weight="800" fill="#5fe3ff" font-family="Montserrat">π</text></svg>
+    <span><b>DIGITAL <i>TIME</i> TRAVEL</b><small>Math &amp; Heritage</small></span>
+  </a>
+  <nav class="mainnav" aria-label="Бөлімдер">
+    <a href="#home" data-nav="home" title="Басты"><span class="ni">🏠</span><span>Басты</span></a>
+    <a href="#map" data-nav="map" title="Уақыт картасы"><span class="ni">🗺️</span><span>Уақыт картасы</span></a>
+    <a href="#machine" data-nav="machine" title="Уақыт машинасы"><span class="ni">⧗</span><span>Уақыт машинасы</span></a>
+    <a href="#worlds" data-nav="worlds" title="Порталдар"><span class="ni">🌀</span><span>Порталдар</span></a>
+    <a href="#scientists" data-nav="scientists" title="Ғалымдар"><span class="ni">🎓</span><span>Ғалымдар</span></a>
+    <a href="#lab" data-nav="lab" title="3D Зертхана"><span class="ni">🧪</span><span>Зертхана</span></a>
+    <a href="#library" data-nav="library" title="3D кітапхана"><span class="ni">📚</span><span>3D кітапхана</span></a>
+    <a href="#adal" data-nav="adal" title="Адал азамат"><span class="ni">🏅</span><span>Адал азамат</span></a>
+    <a href="#vehicles" data-nav="vehicles" title="Көлік"><span class="ni">🛸</span><span>Көлік</span></a>
+    <a href="#idea" data-nav="idea" title="Педагогикалық идея"><span class="ni">💡</span><span>Педагогикалық идея</span></a>
+    <a href="#cabinet" data-nav="cabinet" title="Кабинет"><span class="ni">🔐</span><span>Кабинет</span></a>
+    <a href="#qr" data-nav="qr" title="QR-код"><span class="ni">📱</span><span>QR-код</span></a>
+    <a href="#author" data-nav="author" title="Автор"><span class="ni">👩‍🏫</span><span>Автор</span></a>
+  </nav>
+  <div class="tb-right">
+    <button class="user-chip" id="userChip" title="Кіру / Кабинет">👤 <b>Кіру</b></button>
+    <div class="year-chip" title="Қазіргі уақыт"><span>⧗</span><b id="vYear">2026</b></div>
+    <div class="score" title="Жұлдыздар мен медальдар"><span>★ <b id="starCount">0</b></span><span>🏅 <b id="medalCount">0</b></span></div>
+    <button id="qualBtn" class="icon-btn" title="Графика сапасы">HD</button>
+    <button id="muteBtn" class="icon-btn" title="Дыбыс">🔊</button>
+  </div>
+</header>
+
+<!-- ============ БАСТЫ БЕТ ============ -->
+<section class="hero" aria-label="Басты бет">
+  <div class="hero-in">
+    <p class="kicker">«Педагогикалық идеялар фестивалі» · «Шеберлік палитрасы» · физика-математика бағыты</p>
+    <h1><span class="g">DIGITAL</span> <span class="c">TIME TRAVEL</span><em>MATH &amp; HERITAGE</em></h1>
+    <p class="lead">Уақыт порталдары арқылы Қазақстанның әртүрлі тарихи кезеңдеріне саяхат жасап, математикалық сауаттылықты дамытуға арналған цифрлық шешім</p>
+    <div class="hero-stats"><div><b id="statWorlds">26</b><span>уақыт әлемі</span></div><div><b id="statBooks">78</b><span>3D формула кітабы</span></div><div><b id="statSims">10</b><span>3D симулятор</span></div><div><b>5</b><span>көлік</span></div></div>
+    <div class="hero-btns"><button class="btn gold big" id="btnStart">⧗ Саяхатты бастау</button><button class="btn ghost big" id="btnMap">🗺️ 3D картаны ашу</button><button class="btn ghost big" id="btnIdea">💡 Педагогикалық идея</button><button class="btn ghost big" id="btnQR">📱 QR-код</button></div>
+    <div class="author-mini"><img src="assets/img/author.jpg" alt="Автор"><div><small>Автор</small><b>Алпысбай Ақгүл Асқарқызы</b><span>Ембі қалалық №4 жалпы білім беретін орта мектебі · Ақтөбе облысы, Мұғалжар ауданы</span></div></div>
+  </div>
+</section>
+
+<!-- ============ КАРТА HUD ============ -->
+<aside class="hud" id="hud" aria-label="Саяхат көрсеткіштері">
+  <div class="hud-title">📐 Саяхат математикасы</div>
+  <div class="hud-grid">
+    <div><small>Жылдамдық v</small><b id="hSpeed">0</b><i>км/сағ</i></div>
+    <div><small>Биіктік h</small><b id="hAlt">0</b><i>м</i></div>
+    <div><small>Жол s</small><b id="hKm">0</b><i>км</i></div>
+    <div><small>Уақыт t</small><b id="hTime">0 сағ</b></div>
+    <div class="w2"><small>Азимут</small><b id="hHead">0°</b></div>
+    <div class="w2"><small>Координаталар</small><b id="hCoord">—</b></div>
+  </div>
+  <div class="hud-near"><small>Ең жақын портал</small><span id="hNear">—</span><em id="hEta">t = s : v</em></div>
+  <canvas id="minimap" width="252" height="120" aria-label="Шағын карта"></canvas>
+</aside>
+<div class="mounts" id="mounts" aria-label="Көлік">
+  <button data-mount="horse" title="Тұлпар">🐎<span>Тұлпар</span></button>
+  <button data-mount="robot" title="Робот">🤖<span>Робот</span></button>
+  <button data-mount="car" title="Электрокар">🚙<span>Электрокар</span></button>
+  <button data-mount="eagle" title="Бүркіт">🦅<span>Бүркіт</span></button>
+  <button data-mount="drone" title="Дрон">🛸<span>Дрон</span></button>
+  <button id="orbitBtn" title="Картаны айналдыру">🌐<span>Шолу</span></button>
+</div>
+<div class="keys" id="keysHelp"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> қозғалу · <kbd>Shift</kbd> үдеу · <span id="flyKeys"><kbd>Space</kbd>/<kbd>C</kbd> биіктік · </span><kbd>E</kbd> портал · тышқан — камера</div>
+<div class="prompt" id="prompt" hidden><span id="promptTxt"></span><button class="btn gold sm" id="promptBtn">Кіру</button></div>
+
+<!-- ============ ӘЛЕМ HUD ============ -->
+<div class="whud" id="wHud">
+  <div class="w-title"><small id="wYear"></small><b id="wTitle"></b><div class="w-stars" id="wStars"></div></div>
+  <div class="w-btns">
+    <button class="btn gold sm" id="wTour">▶ Аудиогид</button>
+    <button class="btn ghost sm" id="wTools">📐 Барлық құралдар</button>
+    <button class="btn ghost sm" id="wFacts">📊 Ақпарат</button>
+    <button class="btn ghost sm" id="wExit">⧗ 2026 жылға қайту</button>
+  </div>
+</div>
+<div class="tourbar" id="tourBar" hidden><div class="tb-head"><span>🤖 САНА · аудиогид</span><b id="tourStep"></b></div><div class="chips2" id="tourChips"></div><div class="tb-ctl"><button id="tPrev" class="icon-btn" title="Алдыңғы">⏮</button><button id="tNext" class="icon-btn" title="Келесі">⏭</button><button id="tStop" class="icon-btn" title="Тоқтату">■</button></div></div>
+<div class="prompt" id="wPrompt" hidden><span id="wPromptTxt"></span><button class="btn gold sm" id="wPromptBtn">Ашу</button></div>
+<aside class="simpanel" id="simPanel" hidden><header><b id="simTitle"></b><button class="icon-btn" id="simClose" title="Жабу">×</button></header><div class="sim-tabs" id="simTabs"></div><p class="sim-goal" id="simGoal"></p><div id="simParams"></div><button class="btn gold" id="simRun">▶</button><p class="sim-live" id="simLive"></p><div id="simOut"></div></aside>
+<div class="sub" id="sub" hidden><span class="sub-bot">🤖</span><p></p><button id="subSkip" class="icon-btn" title="Өткізу">⏭</button></div>
+
+<!-- мобильді басқару -->
+<div class="touch" aria-hidden="true"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><div class="tbtns"><button id="tUp">▲</button><button id="tDown">▼</button><button id="tE">E</button></div></div>
+
+<!-- ============ УАҚЫТ САЯХАТЫ АНИМАЦИЯСЫ ============ -->
+<div id="warp" hidden><canvas id="warpCv"></canvas><div class="warp-c"><small>УАҚЫТ МАШИНАСЫ</small><b id="warpYear">2026</b><span id="warpName"></span></div></div>
+
+<!-- ============ ТЕРЕЗЕЛЕР ============ -->
+<section class="win" data-win="machine" hidden><div class="win-box wide"><header><h2>⧗ Уақыт машинасы</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body">
+  <p class="lead">Дәуірді таңда — уақыт машинасы сені сол кезеңге апарады. Әр әлемде робот-гид САНА қазақша аудиогидпен нысанның математикасын түсіндіреді: сызғыш, транспортир, циркуль мен голограммалар көз алдыңда пайда болады.</p>
+  <div class="tl" id="tlTrack"></div>
+  <div class="tl-scale"><span>б.з.д. 3500</span><span>0</span><span>2050</span></div>
+  <div class="m-sel" id="mSel"></div>
+  <div class="era-grid" id="machineList"></div>
+</div></div></section>
+
+<section class="win" data-win="worlds" hidden><div class="win-box wide"><header><h2>🌀 Уақыт порталдары</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body">
+  <div class="sum" id="worldSum"></div><div class="wgrid" id="worldGrid"></div>
+</div></div></section>
+
+<section class="win" data-win="scientists" hidden><div class="win-box wide"><header><h2>🎓 Қазақ даласының ғалымдары</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body">
+  <p class="lead">Қазақстан жерінде дүниеге келген ғалымдар математика, астрономия, география және геология ғылымдарын дамытты. Әр ғалымның өз порталы бар.</p><div class="sci-grid" id="sciList"></div>
+</div></div></section>
+
+<section class="win" data-win="library" hidden><div class="win-box wide"><header><h2>📚 3D формула кітапханасы</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body">
+  <p class="lead" id="libSum"></p><div class="lib-grid" id="libGrid"></div>
+</div></div></section>
+
+<section class="win" data-win="adal" hidden><div class="win-box"><header><h2>🏅 «Адал азамат» құндылықтары</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body">
+  <p class="lead">Әр тарихи әлемде «Адал азамат» тұғыры бар. Өмірлік жағдаятта дұрыс шешім қабылдап, медаль жина. Таңдауларда математикалық есептеулер де бар!</p><div class="val-grid" id="adalGrid"></div>
+</div></div></section>
+
+<section class="win" data-win="vehicles" hidden><div class="win-box wide"><header><h2>🛸 Көлік таңдау</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body">
+  <div class="veh-wrap"><div class="veh-stage"><canvas id="vehCanvas"></canvas><p class="veh-calc" id="vehCalc"></p></div><div class="veh-list" id="vehList"></div></div>
+</div></div></section>
+
+<section class="win" data-win="card" hidden><div class="win-box"><header><h2>⧗ Уақыт порталы</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body"></div></div></section>
+<section class="win" data-win="facts" hidden><div class="win-box"><header><h2>📊 Тарихи әлем туралы</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body"></div></div></section>
+<section class="win" data-win="dilemma" hidden><div class="win-box"><header><h2>🏅 «Адал азамат» таңдауы</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body"></div></div></section>
+
+<section class="win" data-win="book" hidden><div class="win-box wide book-box"><header><h2 id="bkTitle">Формула кітабы</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body book-body">
+  <div class="book-stage"><canvas id="bookCanvas"></canvas><span class="book-tip">🖱 Кітапты айналдыр · 45° бұрышпен ашылады</span></div>
+  <div class="book-side"><div class="bk-meta" id="bkMeta"></div><p class="bk-task" id="bkTask"></p>
+    <div class="bk-form" id="bkForm"><label for="bkAns">Жауабың:</label><div class="bk-row"><input id="bkAns" inputmode="decimal" autocomplete="off" placeholder="мысалы 28,26"><span id="bkUnit"></span><button class="btn gold" id="bkCheck">Тексеру</button></div><div class="bk-row2"><button class="btn ghost sm" id="bkHint">💡 Кеңес</button><button class="btn ghost sm" id="bkListen">🔊 Тыңдау</button></div></div>
+    <div class="fb" id="bkFb" hidden></div></div>
+</div></div></section>
+
+<!-- ============ ПЕДАГОГИКАЛЫҚ ИДЕЯ ============ -->
+<section class="win" data-win="idea" hidden><div class="win-box wide"><header><h2>💡 Педагогикалық идея</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body idea">
+  <div class="title-page">
+    <img class="tp-photo" src="assets/img/author.jpg" alt="Алпысбай Ақгүл Асқарқызы">
+    <p class="tp-k">«Педагогикалық идеялар фестивалі» республикалық конкурсы · облыстық кезең</p>
+    <h3>DIGITAL TIME TRAVEL: MATH &amp; HERITAGE</h3>
+    <p class="tp-sub">Уақыт порталдары арқылы Қазақстанның әртүрлі тарихи кезеңдеріне саяхат жасап, математикалық сауаттылықты дамытуға арналған цифрлық шешім</p>
+    <button class="btn ghost sm tp-qr" onclick="location.hash='qr'">📱 Сайттың QR-коды</button>
+    <table class="facts"><tr><th>Автор</th><td>Алпысбай Ақгүл Асқарқызы</td></tr><tr><th>Сайт</th><td><a href="https://nygmetolla0404-oss.github.io/uaqytmath/" target="_blank" rel="noopener">nygmetolla0404-oss.github.io/uaqytmath</a></td></tr><tr><th>Бағыты</th><td>«Шеберлік палитрасы» — физика-математика бағытындағы пәндер (математика, информатика, физика)</td></tr><tr><th>Білім беру ұйымы</th><td>Ембі қалалық №4 жалпы білім беретін орта мектебі</td></tr><tr><th>Мекенжайы</th><td>Ақтөбе облысы, Мұғалжар ауданы, Ембі қаласы</td></tr><tr><th>Баяндама түрі</th><td>TEDx форматында таратуға лайықты педагогикалық идея · регламент 7 минут</td></tr></table>
+  </div>
+
+  <details open><summary>1. Өзектілігі</summary>
+    <p>PISA зерттеулері оқушылардың математикалық сауаттылығы — білімді өмірлік жағдаятта қолдана білуі — әлі де жеткіліксіз екенін көрсетеді. Оқушы формуланы жаттайды, бірақ «бұл маған не үшін керек?» деген сұраққа жауап таппайды. Сонымен бірге, «Білім туралы» Заң мен 2023–2029 жылдарға арналған білім беруді дамыту тұжырымдамасы цифрлық білім беру ортасын, функционалдық сауаттылықты және «Адал азамат» құндылықтарына негізделген тәрбиені талап етеді.</p>
+    <p><b>Педагогикалық мәселе:</b> математика тарих, география, физика, информатикадан бөлек оқытылады; ұлттық мұра мен математиканың байланысы көрінбейді; оқушының оқу уәжі төмен.</p>
+    <p><b>Идеяның шешімі:</b> оқушы уақыт машинасымен Қазақстанның 26 тарихи, мәдени және табиғи әлеміне «саяхат жасап», Ясауи кесенесін, Бәйтеректі, Есік қорғанын, киіз үйді өлшейді, есептейді, зерттейді. Математика — тарихи мұраны түсінудің кілті болады.</p>
+  </details>
+  <details><summary>2. Мақсаты</summary>
+    <p>3D цифрлық «уақыт саяхаты» ортасы арқылы оқушылардың математикалық сауаттылығын, пәнаралық зерттеу дағдыларын және «Адал азамат» құндылықтарын бір мезгілде дамыту.</p>
+  </details>
+  <details><summary>3. Міндеттері</summary>
+    <ol><li>Тарихи нысандардың нақты өлшемдеріне негізделген практикалық математикалық есептер жүйесін құру (78 есеп, 1–11 сыныптар: бауырсақ санаудан бастап пирамида көлеміне дейін).</li><li>Өлшеу құралдарын (сызғыш, транспортир, циркуль, масштаб) 3D ортада көрнекі қолдануды үйрету.</li><li>Математиканы тарих, география, физика, информатикамен байланыстыру.</li><li>Қазақ тіліндегі аудиогид арқылы тыңдалым мен ғылыми тілді дамыту.</li><li>«Адал азамат» құндылықтарын өмірлік жағдаяттар (дилеммалар) арқылы қалыптастыру.</li><li>Ойын элементтері (жұлдыз, медаль, жиналатын 3D кітаптар) арқылы оқу уәжін арттыру.</li><li>Ұлттық ойындар (алтыбақан, садақ ату, асық, бәйге) мен 3D зертхана арқылы математиканы физика, химиямен байланыстыру.</li></ol>
+  </details>
+  <details><summary>4. Мазмұны мен құрылымы</summary>
+    <div class="grid2">
+      <div class="mod"><b>🗺 3D уақыт картасы</b><p>Қазақстанның рельефті картасы; 5 көлік (тұлпар, робот, электрокар, бүркіт, дрон). HUD-та жылдамдық, жол, уақыт, азимут, координаттар — қозғалыс есептері «тірі» күйде.</p></div>
+      <div class="mod"><b>⧗ Уақыт машинасы</b><p>б.з.д. 3500 жылдан 2050 жылға дейінгі уақыт сызығы: Ботай, Таңбалы, сақтар, Отырар, Сайрам базары, Айша бибі, Ясауи, Қазақ хандығы, Наурыз, Оқжетпес, ұлттық ойындар, дастархан, Шоқан, Абай, Ембі, Сәтбаев, Байқоңыр, Астана, Бейбітшілік сарайы, Ертіс көпірі, Шарын, Каспий, Зертхана, болашақ.</p></div>
+      <div class="mod"><b>🤖 Робот-гид САНА</b><p>Әр әлемде қазақша нейрондық аудиогид; сөйлеген сайын сызғыш, транспортир, циркуль, өлшем сызықтары, голограмма-пішіндер пайда болады.</p></div>
+      <div class="mod"><b>📚 3D формула кітаптары</b><p>45° бұрышпен ашылатын 3D кітаптар: формула, 3D фигура, есеп; дұрыс жауаптан кейін шешімі ашылады, қақпа ашылады.</p></div>
+      <div class="mod"><b>🏅 «Адал азамат»</b><p>6 құндылық, 26 өмірлік жағдаят; дұрыс таңдау — медаль және математикалық негіздеме.</p></div>
+      <div class="mod"><b>🧪 3D Зертхана және симуляторлар</b><p>10 интерактивті 3D симулятор: таразы, ерітінді (химия), иінтірек, тығыздық, еркін түсу (физика), бәліш бөлу, садақ ату траекториясы, алтыбақан тербелісі, бәйге, асық ықтималдығы.</p></div>
+      <div class="mod"><b>🏹 Ұлттық ойындар</b><p>Алтыбақан — маятник периоды, садақ ату — парабола мен бұрыш, бәйге — жылдамдық пен уақыт, асық — жиілік пен ықтималдық.</p></div>
+      <div class="mod"><b>🎓 Ғалымдар</b><p>Әл-Фараби, Шоқан Уәлиханов, Қаныш Сәтбаев, Орынбек Жәутіков — порталдар мен ғылыми мұра.</p></div>
+    </div>
+    <h4>Мазмұнды бағалау критерийлері бойынша</h4>
+    <ul><li><b>Ақпараттың дұрыстығы:</b> тарихи сандар ашық дереккөздерден алынды (мысалы, Ясауи кесенесі күмбезінің диаметрі 18,2 м, Бәйтерек 97 м, Есік қорғаны d ≈ 60 м); модельдік сандар есепте «делік», «мысалы» деп белгіленген.</li><li><b>Ақпаратты таңдау:</b> әр әлем — бір математикалық тақырып (шеңбер, конус, шар, тригонометрия, масштаб, пропорция, екілік жүйе, дәреже).</li><li><b>Көрнекі материал:</b> 3D модельдер, анимацияланған өлшеу құралдары, Wikimedia Commons фотолары (лицензиясымен), уақыт сызығы, шағын карта.</li><li><b>Практикалық қажеттілігі:</b> сабақта, үйірмеде, сыныптан тыс жұмыста, қашықтан оқытуда қолдануға дайын; тегін, тіркеусіз ашылады.</li></ul>
+  </details>
+  <details><summary>5. Пәнаралық байланыс</summary>
+    <table class="facts"><tr><th>Математика</th><td>шеңбер, дөңгелек ауданы, конус, шар, цилиндр, Пифагор теоремасы, tg α, пропорция, пайыз, сан осі, дәреже</td></tr><tr><th>Тарих</th><td>Ботай, сақтар, Жібек жолы, Қазақ хандығы (1465), Тәуелсіздік, уақыт сызығы</td></tr><tr><th>География</th><td>масштаб, координаттар, азимут, ендік (Темірқазық), биіктік пен температура</td></tr><tr><th>Физика</th><td>s = v·t, ғарыштық жылдамдық, m = ρV, иінтірек</td></tr><tr><th>Информатика</th><td>екілік жүйе, алгоритм, деректер өсуі, цифрлық сауаттылық</td></tr><tr><th>Өнер / музыка</th><td>ою-өрнек симметриясы, әл-Фарабидің музыкалық қатынастары</td></tr></table>
+  </details>
+  <details><summary>6. Сабақта қолдану сценарийі (45 минут)</summary>
+    <ol><li><b>Қызығушылықты ояту (5 мин):</b> «Уақыт машинасы» — оқушылар дәуірді таңдап, Δt есептейді.</li><li><b>Зерттеу (12 мин):</b> топтар 3D әлемде аудиогидті тыңдап, өлшемдерді дәптерге жазады.</li><li><b>Есептер (15 мин):</b> үш формула кітабын ашады, жауапты тексереді, шешімді талдайды.</li><li><b>«Адал азамат» (5 мин):</b> дилемманы талқылап, таңдауды дәлелдейді.</li><li><b>Қорғау (5 мин):</b> топ өз әлемінің «математикалық паспортын» таныстырады.</li><li><b>Рефлексия (3 мин):</b> «Бүгін қандай тарихи нысанды математика арқылы таныдым?»</li></ol>
+  </details>
+  <details><summary>7. Тиімділікті бағалау</summary>
+    <ul><li><b>Сандық көрсеткіштер:</b> жиналған жұлдыздар (78), медальдар (26), орындалған симулятор тәжірибелері, ашылған кітаптар — прогресс автоматты сақталады.</li><li><b>Критериалды бағалау:</b> есепті дұрыс шығару, бірліктерді дұрыс жазу, шешімді түсіндіру, құндылықты дәлелдеу.</li><li><b>Диагностика:</b> бастапқы және қорытынды математикалық сауаттылық тестінің нәтижелерін салыстыру; оқу уәжі сауалнамасы.</li><li><b>Күтілетін нәтиже:</b> оқушылар формуланы өмірлік контексте қолданады, өлшеу құралдарымен жұмыс істейді, ұлттық мұраны математикалық тұрғыдан түсінеді.</li></ul>
+  </details>
+  <details><summary>8. TEDx баяндама жоспары (7 минут)</summary>
+    <ol class="ted"><li><b>0:00–0:45 · Ілмек.</b> «Ясауи кесенесінің күмбезі 18,2 метр. Оны кім, қалай есептеді?» — сұрақпен бастау.</li><li><b>0:45–1:45 · Мәселе.</b> Математика мен өмірдің, тарихтың алшақтығы; PISA нәтижелері.</li><li><b>1:45–3:30 · Идея.</b> Уақыт машинасы: тікелей демонстрация — портал, аудиогид, сызғыш пен транспортир пайда болады.</li><li><b>3:30–4:45 · Ойын және құндылық.</b> 3D кітап, қақпа, «Адал азамат» таңдауы — залдан бір адамды қатыстыру.</li><li><b>4:45–6:00 · Нәтиже.</b> Оқушылар жұмысы, бағалау, тарату мүмкіндігі.</li><li><b>6:00–7:00 · Қорытынды.</b> «Математика — өткен мен болашақты байланыстыратын уақыт машинасы».</li></ol>
+  </details>
+  <details><summary>9. Жаңалығы және жеке жетістіктер</summary>
+    <ul><li>Қазақ тілінде математика, тарих және «Адал азамат» құндылықтарын біріктірген 3D «уақыт саяхаты» ортасы.</li><li>Аудиогидпен синхронды пайда болатын 3D өлшеу құралдары — дерексіз формуланы көрнекі етеді.</li><li>Туған өлке компоненті: Ембі мен Мұғалжар әлемі.</li><li>Оқушы өзі көлік таңдап, өз жолымен зерттейді — жеке оқу траекториясы.</li></ul>
+  </details>
+  <details><summary>10. Таратуға лайықтылығы</summary>
+    <p>Сайт браузерде ашылады (компьютер, планшет, телефон), орнатуды қажет етпейді. Мазмұн бір файлда (js/content.js) сақталған — кез келген мұғалім жаңа әлем, есеп немесе өз өлкесін қоса алады. Идеяны басқа пәндерге (физика, тарих, география) бейімдеуге болады.</p>
+  </details>
+  <details><summary>11. Аннотация (қазақ тілінде)</summary>
+    <p>«Digital Time Travel: Math &amp; Heritage» — уақыт порталдары арқылы Қазақстанның 26 тарихи, мәдени және табиғи әлеміне саяхат жасауға мүмкіндік беретін 3D интерактивті цифрлық орта. Оқушы көлік таңдап (тұлпар, робот, электрокар, бүркіт, дрон), тарихи нысандарға барады; робот-гид САНА қазақша аудиогидпен нысанның өлшемдерін түсіндіреді, ал сызғыш, транспортир, циркуль мен голограммалар 3D кеңістікте пайда болады. 78 практикалық есеп (1–11 сынып) 45° бұрышпен ашылатын 3D формула кітаптарында берілген; 10 3D симулятор (зертхана, ұлттық ойындар) және 26 «Адал азамат» жағдаяты бар. Жоба математикалық сауаттылықты, пәнаралық байланысты және ұлттық мұраға құрметті дамытады.</p>
+  </details>
+  <details><summary>12. Аннотация (на русском языке)</summary>
+    <p>«Digital Time Travel: Math &amp; Heritage» — интерактивная 3D-среда, позволяющая учащимся совершать путешествия во времени по 26 историческим, культурным и природным мирам Казахстана через временные порталы. Ученик выбирает транспорт (тулпар, робот, электрокар, беркут, дрон) и посещает исторические объекты; робот-гид САНА рассказывает на казахском языке о математических параметрах объекта, а в 3D-пространстве появляются линейка, транспортир, циркуль и голограммы фигур. 78 практических задач (1–11 классы) размещены в 3D-книгах формул, раскрывающихся под углом 45°; 10 3D-симуляторов (лаборатория, национальные игры: алтыбакан, стрельба из лука, асык, байге) и 26 жизненных ситуаций «Адал азамат». Проект развивает математическую грамотность, межпредметные связи и уважение к национальному наследию.</p>
+  </details>
+  <details><summary>13. Дереккөздер мен лицензиялар</summary>
+    <ul class="credits" id="credits"></ul>
+    <p class="small">3D қозғалтқыш: three.js (MIT). Ат моделі: three.js мысалдары (MIT). Қалған 3D модельдер (кесенелер, робот, дрон, электрокар, Алтын адам, пойыз) сайт кодымен жасалған. Аудиогид: Microsoft нейрондық дауысы (kk-KZ, edge-tts).</p>
+  </details>
+</div></div></section>
+
+<!-- ============ АВТОР ============ -->
+<section class="win" data-win="author" hidden><div class="win-box"><header><h2>👩‍🏫 Автор</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body">
+  <div class="author-card"><img src="assets/img/author.jpg" alt="Алпысбай Ақгүл Асқарқызы"><div>
+    <h3>Алпысбай Ақгүл Асқарқызы</h3><p class="role">Жоба авторы</p>
+    <table class="facts"><tr><th>Мектеп</th><td>Ембі қалалық №4 жалпы білім беретін орта мектебі</td></tr><tr><th>Мекенжайы</th><td>Ақтөбе облысы, Мұғалжар ауданы, Ембі қаласы</td></tr><tr><th>Жоба</th><td>DIGITAL TIME TRAVEL: MATH &amp; HERITAGE</td></tr><tr><th>Бағыты</th><td>«Шеберлік палитрасы» · физика-математика</td></tr></table>
+    <details><summary>Автордың ұстанымы</summary><p>«Математика — тек сандар емес. Ол — ата-бабамыздың кесенелерді, киіз үйлерді, қалаларды салған даналығы, ал болашақта — дрондар мен жасанды интеллекттің тілі. Мен оқушыларыма математиканы уақыт арқылы саяхат ретінде көрсеткім келеді».</p></details>
+  </div></div>
+</div></div></section>
+
+<section class="win" data-win="auth" hidden><div class="win-box"><header><h2>🔐 Кіру / Тіркелу</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body"></div></div></section>
+<section class="win" data-win="me" hidden><div class="win-box wide"><header><h2>👤 Менің нәтижем</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body"></div></div></section>
+<section class="win" data-win="teacher" hidden><div class="win-box wide"><header><h2>👩‍🏫 Мұғалім кабинеті</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body"></div></div></section>
+<section class="win" data-win="qr" hidden><div class="win-box"><header><h2>📱 Сайтқа QR-код арқылы кіру</h2><button class="win-x" aria-label="Жабу">×</button></header><div class="win-body qr-body">
+  <p class="lead">Телефон камерасымен сканерлеңіз — сайт бірден ашылады. QR-кодты жүктеп алып, жобаның титул парағына қоюға болады.</p>
+  <div class="qr-card"><div class="qr-box" id="qrBox"></div><b>DIGITAL TIME TRAVEL: MATH &amp; HERITAGE</b><a id="qrUrl" target="_blank" rel="noopener"></a><small>Алпысбай Ақгүл Асқарқызы · Ембі қалалық №4 ЖББОМ</small></div>
+  <div class="card-acts"><button class="btn gold" id="qrDl">⬇️ QR-кодты PNG жүктеу</button><button class="btn ghost" id="qrCopy">📋 Сілтемені көшіру</button><button class="btn ghost" onclick="window.print()">🖨 Басып шығару</button></div>
+</div></div></section>
+<div id="toast" hidden></div>
+<pre id="err" hidden></pre>
+<!--BUNDLE-->
+</body>
+</html>
